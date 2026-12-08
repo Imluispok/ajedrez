@@ -1,0 +1,49 @@
+name: Bot de jugadas brillantes
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+    inputs:
+      horas:
+        description: 'Para probar: revisar las partidas de las últimas N horas (0 = normal)'
+        default: '0'
+
+concurrency:
+  group: brilliant-bot
+  cancel-in-progress: false
+
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Recuperar partidas ya revisadas
+        uses: actions/cache/restore@v4
+        with:
+          path: bot/estado.json
+          key: estado-${{ github.run_id }}
+          restore-keys: estado-
+
+      - name: Instalar motor
+        working-directory: bot
+        run: npm install --no-audit --no-fund
+
+      - name: Buscar jugadas brillantes
+        run: node bot/brilliant.mjs
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          LOOKBACK_HOURS: ${{ github.event.inputs.horas || '0' }}
+
+      - name: Guardar partidas revisadas
+        if: always() && hashFiles('bot/estado.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: bot/estado.json
+          key: estado-${{ github.run_id }}

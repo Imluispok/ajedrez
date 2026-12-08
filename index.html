@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Perfil de luispok</title>
-<meta name="claude:search" content="Perfil de ajedrez del jugador luispok con su lista de partidas importadas de chess.com, ratings por ritmo de juego, rivales frecuentes y récord de victorias. Al tocar una partida se abre una revisión con el motor Stockfish que clasifica cada jugada con iconos (brillante, mejor jugada, error grave…), barra de evaluación, gráfica y precisión. En el tablero se pueden mover piezas para probar otras jugadas y ver su evaluación. Estilo oscuro con tablero verde, parecido a un perfil de una web de ajedrez online.">
+<title>Perfiles de ajedrez</title>
+<meta name="claude:search" content="Perfiles de ajedrez de varios jugadores (luispok, xmanutral, NoobBacon, kirito_kun1) que se eligen en un desplegable, cada uno con su lista de partidas importadas de chess.com, ratings por ritmo de juego, rivales frecuentes y récord de victorias. Al tocar una partida se abre una revisión con el motor Stockfish que clasifica cada jugada con iconos (brillante, mejor jugada, error grave…), barra de evaluación, gráfica y precisión. En el tablero se pueden mover piezas para probar otras jugadas y ver su evaluación. Estilo oscuro con tablero verde, parecido a un perfil de una web de ajedrez online.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -49,6 +49,10 @@ a{color:#9fc96b}
 .who{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
 .avatar{width:96px;height:96px;border-radius:8px;background:linear-gradient(160deg,#9bc45c,#5d8a2f);display:grid;place-items:center;flex:none;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18)}
 .who h1{margin:0;font-size:clamp(26px,4vw,34px);line-height:1.05;font-weight:900}
+.whoSel{appearance:none;-webkit-appearance:none;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' stroke='%23a39f98' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 4px center;border:0;border-radius:8px;font:900 clamp(26px,4vw,34px)/1.1 Figtree,system-ui,sans-serif;color:var(--ink);padding:2px 34px 2px 4px;margin-left:-4px;cursor:pointer;max-width:100%}
+.whoSel:hover{background-color:#2c2b28}
+.whoSel option{font-size:16px;font-weight:700;background:#21201e;color:var(--ink)}
+.who .lab{font-size:12px;color:var(--mut);font-weight:700}
 .who .sub{color:var(--mut);margin-top:6px;font-size:14px}
 .who .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
 .rec{display:flex;height:10px;border-radius:5px;overflow:hidden;margin-top:14px;background:#3c3a36}
@@ -105,8 +109,8 @@ table.games{width:100%;border-collapse:collapse}
   <section class="card">
     <div class="who">
       <div class="avatar"><svg width="56" height="56" viewBox="0 0 48 48" aria-hidden="true"><path d="M14 40h20l-2-5H16zM17 34h14l-2.2-11c3-1.6 4.5-4.2 3.9-7.3-.8-4.2-4.6-7.1-8.7-7.1s-7.9 2.9-8.7 7.1c-.6 3.1.9 5.7 3.9 7.3z" fill="#fff"/></svg></div>
-      <div><h1>luispok</h1><div class="sub" id="pSub">Sin partidas importadas todavía</div><div class="sub" id="syncMsg"></div></div>
-      <div class="acts"><button class="btn go" id="syncBtn">Actualizar partidas</button><button class="btn" id="impBtn">Importar a mano</button><a class="btn" href="https://www.chess.com/member/luispok" target="_blank" rel="noopener">Perfil en chess.com ↗</a></div>
+      <div><div class="lab">Perfil</div><h1><select class="whoSel" id="who" aria-label="Elegir perfil"></select></h1><div class="sub" id="pSub">Sin partidas importadas todavía</div><div class="sub" id="syncMsg"></div></div>
+      <div class="acts"><button class="btn go" id="syncBtn">Actualizar partidas</button><button class="btn" id="impBtn">Importar a mano</button><a class="btn" id="ccLink" href="https://www.chess.com/member/luispok" target="_blank" rel="noopener">Perfil en chess.com ↗</a></div>
     </div>
     <div id="recWrap"></div>
   </section>
@@ -271,7 +275,11 @@ table.cnt{width:calc(100% - 32px);margin:0 16px 12px;border-collapse:collapse}
 <script type="module">
 import {Chess} from './chess.js';
 {
-const ME='luispok';
+const USERS=['luispok','xmanutral','NoobBacon','kirito_kun1'];
+const LSx={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}};
+let ME=USERS.find(u=>u===LSx.get('lp-user',''))||USERS[0];
+const me=()=>ME.toLowerCase();
+const UK=b=>me()==='luispok'?b:b+'-'+me();
 const $=s=>document.getElementById(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
@@ -303,7 +311,7 @@ const TC={bullet:['Bala','#c9a23a','<path d="M5 15.5l7-7c1.8-1.8 4.7-2.2 6.8-.9.
 const tcIcon=(k,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" style="color:${TC[k][1]};flex:none" role="img" aria-label="${TC[k][0]}">${TC[k][2]}</svg>`;
 
 /* ================= STORE ================= */
-let GAMES=LS.get('lp-games',[]);
+let GAMES=LS.get(UK('lp-games'),[]);
 let ACC=LS.get('lp-acc',{});
 function hashStr(s){let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)}
 function tags(pgn){const o={};for(const m of pgn.matchAll(/^\s*\[(\w+)\s+"((?:[^"\\]|\\.)*)"\]/gm))o[m[1]]=m[2];return o}
@@ -327,16 +335,16 @@ function importText(txt){txt=txt.trim();if(!txt)return{n:0,err:'No hay nada que 
   const have=new Map(GAMES.map(g=>[g.id,g]));let n=0;
   for(const r of recs){if(have.has(r.id)){const o=have.get(r.id);if(r.acc&&!o.acc)o.acc=r.acc;continue}GAMES.push(r);have.set(r.id,r);n++}
   GAMES.sort((a,b)=>b.date-a.date);
-  const ok=LS.set('lp-games',GAMES);
+  const ok=LS.set(UK('lp-games'),GAMES);
   return{n,dup:recs.length-n,warn:ok?'':' (no se han podido guardar en este navegador: se perderán al cerrar)'}}
-const myCol=g=>g.w.toLowerCase()===ME?'w':g.b.toLowerCase()===ME?'b':null;
+const myCol=g=>g.w.toLowerCase()===me()?'w':g.b.toLowerCase()===me()?'b':null;
 function outcome(g){const c=myCol(g);if(g.res==='1/2-1/2')return'd';if(g.res==='*'||!c)return null;return (g.res==='1-0')===(c==='w')?'w':'l'}
 
 /* ================= PROFILE VIEW ================= */
 let FILTER='all',RIVAL='',SHOW=40;
 function ymInit(){const s=$('ym'),now=new Date();let h='';
   for(let y=now.getFullYear(),m=now.getMonth()+1,k=0;k<60;k++){h+=`<option value="${y}/${String(m).padStart(2,'0')}">${new Date(y,m-1,1).toLocaleDateString('es-ES',{month:'long',year:'numeric'})}</option>`;if(--m===0){m=12;y--}}
-  s.innerHTML=h;const upd=()=>{const b=`https://api.chess.com/pub/player/${ME}/games/${s.value}`;$('lJson').href=b;$('lPgn').href=b+'/pgn'};s.onchange=upd;upd()}
+  s.innerHTML=h;window.updLinks=()=>{const b=`https://api.chess.com/pub/player/${ME}/games/${s.value}`;$('lJson').href=b;$('lPgn').href=b+'/pgn';$('ccLink').href='https://www.chess.com/member/'+ME};s.onchange=window.updLinks;window.updLinks()}
 function profile(){const mine=GAMES.filter(myCol);
   $('pSub').textContent=GAMES.length?`${GAMES.length} partidas importadas · última ${fmtDate(GAMES[0].date)}`:'Sin partidas importadas todavía';
   const o={w:0,d:0,l:0};mine.forEach(g=>{const r=outcome(g);if(r)o[r]++});const t=o.w+o.d+o.l;
@@ -540,7 +548,7 @@ async function analyze(force){$('err').textContent='';const id=++runId;E.stop();
   eng.textContent=`Stockfish 17.1 · profundidad ${depth}`;saveAnalysis(G.id,depth);render()}
 function openGame(pgn,id,title){let g;try{g=parse(pgn)}catch(e){alertMsg(e.message);return false}
   runId++;E.stop();liveId++;LE.stop();G=g;G.id=id;ply=0;VAR=null;SEL=null;
-  const mc=(G.h.Black||'').toLowerCase()===ME;flip=mc;
+  const mc=(G.h.Black||'').toLowerCase()===me();flip=mc;
   $('pgn').value=pgn;$('gTitle').textContent=title||'';show('rev');analyze(false);return true}
 function alertMsg(t){$('impMsg').textContent=t;$('impMsg').className='msg bad'}
 function go(p){if(!G)return;VAR=null;SEL=null;PROMO=null;liveId++;ply=Math.max(0,Math.min(G.mv.length,p));render()}
@@ -588,7 +596,16 @@ function show(v){$('vProf').hidden=v!=='prof';$('vRev').hidden=v!=='rev';
   if(v==='prof'){runId++;E.stop();liveId++;LE.stop();profile();if(location.hash&&location.hash!=='#perfil')history.replaceState(null,'','#perfil')}
   else{const want=G&&G.id?'#partida-'+G.id:'#revision';if(location.hash!==want)history.replaceState(null,'',want);window.scrollTo(0,0)}}
 function openRec(g){  openGame(g.pgn,g.id,`${g.w} vs ${g.b} · ${TC[g.tc][0]} · ${fmtDate(g.date)}`)}
-function route(){const m=location.hash.match(/^#partida-([a-z0-9]+)$/);
+async function openDeep(u,y,mo,id,pl){const user=USERS.find(x=>x.toLowerCase()===u.toLowerCase());if(user&&user!==ME)setUser(user,true);
+  let g=GAMES.find(x=>x.id===id);
+  if(!g){show('prof');$('syncMsg').textContent='Cargando la partida…';
+    try{const r=await fetch(`https://api.chess.com/pub/player/${encodeURIComponent(u)}/games/${y}/${mo}`);if(r.ok){importText(await r.text());g=GAMES.find(x=>x.id===id)}}catch(e){}}
+  if(!g){$('syncMsg').textContent='No he podido cargar esa partida desde chess.com.';profile();return}
+  openRec(g);if(G&&G.id===g.id){ply=Math.max(0,Math.min(+pl,G.mv.length));render()}}
+function route(){const d=location.hash.match(/^#p-([A-Za-z0-9_-]+?)-(\d{4})-(\d{2})-(\d+)-(\d+)$/);
+  if(d){openDeep(d[1],d[2],d[3],d[4],d[5]);return}
+  const m=location.hash.match(/^#partida-([a-z0-9]+)$/);
+  if(m&&!GAMES.some(x=>x.id===m[1])){const u=USERS.find(u=>LS.get(u==='luispok'?'lp-games':'lp-games-'+u.toLowerCase(),[]).some(x=>x.id===m[1]));if(u)setUser(u,true)}
   if(m){const g=GAMES.find(x=>x.id===m[1]);if(g){if(!G||G.id!==g.id)openRec(g);else show('rev');return}}
   if(location.hash==='#revision'&&G){show('rev');return}show('prof')}
 window.addEventListener('hashchange',route);
@@ -601,15 +618,22 @@ $('impClose').onclick=()=>{$('imp').hidden=true};
 function doImport(txt){const r=importText(txt),M=$('impMsg');
   if(r.err){M.textContent=r.err;M.className='msg bad';return}
   M.className='msg';M.textContent=`${r.n} partidas nuevas añadidas${r.dup?` (${r.dup} ya estaban)`:''}${r.warn||''}.`;$('impTxt').value='';profile()}
-async function sync(manual){const B=$('syncBtn'),S=$('syncMsg');if(B.disabled)return;B.disabled=true;B.textContent='Actualizando…';
-  try{const r=await fetch(`https://api.chess.com/pub/player/${ME}/games/archives`);if(!r.ok)throw new Error('http '+r.status);
-    const {archives=[]}=await r.json(),done=LS.get('lp-months',{});
+let syncId=0;
+async function sync(manual){const B=$('syncBtn'),S=$('syncMsg'),id=++syncId,u=ME;B.disabled=true;B.textContent='Actualizando…';
+  try{const r=await fetch(`https://api.chess.com/pub/player/${u}/games/archives`);if(!r.ok)throw new Error('http '+r.status);
+    const {archives=[]}=await r.json(),done=LS.get(UK('lp-months'),{});if(id!==syncId)return;
     const todo=archives.filter((u,i)=>!done[u]||i>=archives.length-2);let added=0;
     for(let k=0;k<todo.length;k++){B.textContent=`Actualizando ${k+1}/${todo.length}…`;
-      const res=await fetch(todo[k]);if(!res.ok)continue;const out=importText(await res.text());added+=out.n||0;done[todo[k]]=1;LS.set('lp-months',done)}
-    LS.set('lp-sync',Date.now());S.textContent=`Actualizado ahora · ${added} partidas nuevas`;profile()}
+      const res=await fetch(todo[k]);if(id!==syncId)return;if(!res.ok)continue;const txt=await res.text();if(id!==syncId)return;const out=importText(txt);added+=out.n||0;done[todo[k]]=1;LS.set(UK('lp-months'),done)}
+    LS.set(UK('lp-sync'),Date.now());S.textContent=`Actualizado ahora · ${added} partidas nuevas`;profile()}
   catch(e){if(manual){S.textContent='Desde esta página no se puede conectar con chess.com: usa “Importar a mano”, o publica la web en tu propio sitio para que se actualice sola.';$('imp').hidden=false}}
-  finally{B.disabled=false;B.textContent='Actualizar partidas'}}
+  finally{if(id===syncId){B.disabled=false;B.textContent='Actualizar partidas'}}}
+function showSync(){const t=LS.get(UK('lp-sync'),0);$('syncMsg').textContent=t?'Última actualización: '+new Date(t).toLocaleString('es-ES',{dateStyle:'medium',timeStyle:'short'}):''}
+function setUser(u,quiet){ME=u;LS.set('lp-user',u);GAMES=LS.get(UK('lp-games'),[]);FILTER='all';RIVAL='';SHOW=40;$('q').value='';
+  $('who').value=u;document.title='Perfil de '+u;{const h=parseInt(hashStr(u.toLowerCase()),36)%360,av=document.querySelector('.avatar');av.style.background=u==='luispok'?'':`linear-gradient(160deg,hsl(${h} 45% 58%),hsl(${h} 50% 34%))`}window.updLinks&&window.updLinks();$('imp').hidden=!!GAMES.length;$('impMsg').textContent='';showSync();
+  if(!quiet){profile();sync(false)}}
+$('who').innerHTML=USERS.map(u=>`<option value="${u}">${u}</option>`).join('');
+$('who').onchange=e=>{setUser(e.target.value);if(location.hash!=='#perfil')history.replaceState(null,'','#perfil')};
 $('syncBtn').onclick=()=>sync(true);
 $('impGo').onclick=()=>doImport($('impTxt').value);
 $('impFile').onchange=async e=>{let all=0;for(const f of e.target.files){doImport(await f.text())}e.target.value=''};
@@ -630,8 +654,7 @@ $('graph').onclick=e=>{if(!G)return;const r=gs.getBoundingClientRect();go(Math.r
 document.addEventListener('keydown',e=>{if($('vRev').hidden||/TEXTAREA|SELECT|INPUT/.test(e.target.tagName)||!G)return;
   const a={ArrowLeft:()=>step(-1),ArrowRight:()=>step(1),ArrowUp:()=>go(0),ArrowDown:()=>go(G.mv.length),Escape:()=>VAR&&go(VAR.base)}[e.key];
   if(a){e.preventDefault();a()}});
-$('phIc').innerHTML=icon('best',28);ymInit();if(GAMES.length)$('imp').hidden=true;route();
-{const t=LS.get('lp-sync',0);if(t)$('syncMsg').textContent='Última actualización: '+new Date(t).toLocaleString('es-ES',{dateStyle:'medium',timeStyle:'short'});}
+$('phIc').innerHTML=icon('best',28);ymInit();setUser(ME,true);route();
 sync(false);
 }
 </script>

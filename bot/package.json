@@ -1,0 +1,9 @@
+{
+  "name": "ajedrez-discord-bot",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "chess.js": "1.4.0",
+    "stockfish": "17.1.0"
+  }
+}
